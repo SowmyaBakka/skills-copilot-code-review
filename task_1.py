@@ -26,13 +26,13 @@ def load_hf_tokenizer(model_name):
         return None
 openai_models = ["gpt-3.5-turbo", "gpt-4", "gpt-4o"]
 non_openai_models = ["Llama-3.1-8B", "Mistral-v0.3", "Mistral-Nemo"]
-
+#OpenAI
 for model in openai_models:
     print(f"Model: {model}")
     for language_name, text in texts.items():
         token_count = count_openai_tokens(model, text)
         print(f"Language: {language_name}, Token count: {token_count}")
-
+#Non-OpenAI
 for model in non_openai_models:
     print(f"Model: {model}")
     tokenizer = load_hf_tokenizer(model)
