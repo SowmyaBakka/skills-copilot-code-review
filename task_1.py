@@ -13,7 +13,7 @@ def count_openai_tokens(model, text):
     if model == "gpt-4o":
         # GPT-4o uses a different tokenization scheme.
         encoding = tiktoken.get_encoding("o200k_base")
-    if model != "gpt-4o":
+    else:
         try:
             encoding = tiktoken.encoding_for_model(model)
         except KeyError:
@@ -21,43 +21,57 @@ def count_openai_tokens(model, text):
             encoding = tiktoken.get_encoding("cl100k_base")
     return len(encoding.encode(text))
 
+
 def load_hf_tokenizer(model_name):
     kwargs = {"use_fast": True}
-    if "mistral" in model_name.lower(): kwargs["fix_mistral_regex"] = True
     try:
-        tokenizer = AutoTokenizer.from_pretrained(model_name, **kwargs)
+        if "mistral" in model_name.lower():
+            try:
+                # Some versions support this flag to fix known Mistral regex issues.
+                tokenizer = AutoTokenizer.from_pretrained(model_name, fix_mistral_regex=True, **kwargs)
+            except TypeError:
+                tokenizer = AutoTokenizer.from_pretrained(model_name, **kwargs)
+        else:
+            tokenizer = AutoTokenizer.from_pretrained(model_name, **kwargs)
         return tokenizer
     except Exception as e:
         print(f"Error loading tokenizer for {model_name}: {e}")
         return None
-openai_models = ["gpt-3.5-turbo", "gpt-4", "gpt-4o"]
-non_openai_models = ["meta-llama/Meta-Llama-3.1-8B-Instruct","mistralai/Mistral-7B-v0.3","mistralai/Mistral-Nemo-Instruct-2407"]
-#OpenAI
-token_counts = {}
-for model in openai_models:
-    print(f"Model: {model}")
-    for language_name, text in texts.items():
-        token_count = count_openai_tokens(model, text)
-        #print(f"Language: {language_name}, Token count: {token_count}")
-        if model not in token_counts:
-            token_counts[model] = {}
-        token_counts[model][language_name] = token_count
-#Non-OpenAI
-for model in non_openai_models:
-    print(f"Model: {model}")
-    tokenizer = load_hf_tokenizer(model)
-    if tokenizer is not None:
+
+
+def main():
+    openai_models = ["gpt-3.5-turbo", "gpt-4", "gpt-4o"]
+    non_openai_models = [
+        "meta-llama/Meta-Llama-3.1-8B-Instruct",
+        "mistralai/Mistral-7B-v0.3",
+        "mistralai/Mistral-Nemo-Instruct-2407",
+    ]
+
+    token_counts = {}
+
+    for model in openai_models:
         for language_name, text in texts.items():
-            token_count = len(tokenizer.encode(text))
-            #print(f"Language: {language_name}, Token count: {token_count}")
+            token_count = count_openai_tokens(model, text)
             if model not in token_counts:
                 token_counts[model] = {}
             token_counts[model][language_name] = token_count
-#print(token_counts)
 
-all_models = openai_models + non_openai_models
-languages  = list(texts.keys())
-print("Model\t" + "\t".join(languages))
-for model in all_models:
-    model_data = token_counts.get(model, {})
-    print(f"{model}\t" + "\t".join(str(model_data.get(lang, "N/A")) for lang in languages))
+    for model in non_openai_models:
+        tokenizer = load_hf_tokenizer(model)
+        if tokenizer is not None:
+            for language_name, text in texts.items():
+                token_count = len(tokenizer.encode(text, add_special_tokens=False))
+                if model not in token_counts:
+                    token_counts[model] = {}
+                token_counts[model][language_name] = token_count
+
+    all_models = openai_models + non_openai_models
+    languages = list(texts.keys())
+    print("Model\t" + "\t".join(languages))
+    for model in all_models:
+        model_data = token_counts.get(model, {})
+        print(f"{model}\t" + "\t".join(str(model_data.get(lang, "N/A")) for lang in languages))
+
+
+if __name__ == "__main__":
+    main()

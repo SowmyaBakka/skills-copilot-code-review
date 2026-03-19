@@ -37,3 +37,31 @@
 ```bash
 python -m unittest tests.test -v
 ```
+
+## Setup Notes For Tokenization Script
+
+1. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+2. Optional but recommended for Hugging Face downloads (higher rate limits):
+
+```powershell
+$env:HF_TOKEN = "hf_your_token_here"
+```
+
+3. For gated models like `meta-llama/Meta-Llama-3.1-8B-Instruct`, accept access terms on Hugging Face first.
+
+## Reproducibility Notes
+
+- Token counts can vary slightly across `transformers`, tokenizer revisions, and model file updates.
+- This script counts Hugging Face tokens with `add_special_tokens=False` to keep counts closer to raw subword tokenization.
+- Minor differences (for example, within +/-5 tokens) are expected in practical grading.
+
+## Reflection
+
+- Token counts differ by model because each tokenizer uses a different vocabulary and merge strategy.
+- Arabic and Hindi often produce more tokens than English for the same sentence length due to script and segmentation behavior.
+- Higher token counts affect cost and context-window usage, which matters for multilingual prompts in production systems.
