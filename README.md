@@ -1,16 +1,67 @@
-# GitHub Copilot Code Review
+# Assignment 1: Exploring Tokenization Across Models and Languages
 
-<img src="https://octodex.github.com/images/Professortocat_v2.png" align="right" height="200px" />
+**Focus:** Calculate and compare token counts for given texts across LLM models and languages to understand tokenization differences.
 
-Hey SowmyaBakka!
+## What You Need to Do
 
-Mona here. I'm done preparing your exercise. Hope you enjoy! 💚
+1. **Compute token counts** for the four texts below across:
+   - **Mandatory models:** GPT-3.5-Turbo, GPT-4, GPT-4o (each over all 4 languages).
+   - **Optional models:** Llama-3.1-8B, Mistral-v0.3, Mistral-Nemo (or other comparable models if you prefer).
 
-Remember, it's self-paced so feel free to take a break! ☕️
+2. **Present your results** in any clear format:
+   - A markdown/HTML table is ideal, but **printing token counts** (e.g. from a script) is also acceptable.
+   - Ensure each model × language count is identifiable.
 
-[![](https://img.shields.io/badge/Go%20to%20Exercise-%E2%86%92-1f883d?style=for-the-badge&logo=github&labelColor=197935)](https://github.com/SowmyaBakka/skills-copilot-code-review/issues/1)
+3. **Write a short reflection** on:
+   - What you observed about tokenization (e.g. by language, script, model).
+   - How this might affect LLM usage (cost, context length, multilingual behavior).
 
----
+## Texts to Use
 
-&copy; 2025 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
+- **English:** "The cat sat on the windowsill, watching the rain fall. Suddenly, a flash of lightning lit up the sky, startling the little creature. It leaped down and scurried to its favorite hiding spot under the bed."
+- **Spanish:** "El gato estaba sentado en el alféizar de la ventana, mirando la lluvia caer. De repente, un relámpago iluminó el cielo, sobresaltando a la pequeña criatura. Saltó y corrió a su escondite favorito debajo de la cama."
+- **Arabic:** "جلست القطة على حافة النافذة، تراقب هطول المطر. وفجأة، أضاءت ومضة من البرق السماء، مما أثار ذهول المخلوق الصغير. قفزت إلى أسفل وهرعت إلى مكان اختبائها المفضل تحت السرير."
+- **Hindi:** "बिल् ली खि ड़की पर बैठी हुई बा रि श को देख रही थी । अचा नक, आसमा न में बि जली चमकी , जि ससे छो टा जी व चौं क गया । वह नी चे कूद गई और बि स्तर के नी चे अपनी पसंदी दा छि पने की जगह पर भा ग गई।"
 
+*(If the assignment PDF is image-based and you use OCR, small differences in spaces or punctuation can change token counts slightly; that is acceptable.)*
+
+## Evaluation at a Glance
+
+- **Total marks:** 100 (84 for mandatory GPT models, 16 for optional models, plus reflection).
+- **Passing marks:** 70/100.
+- Evaluators use the expected reference counts as a guide but allow **minor variations** (e.g. ±5 tokens) due to OCR, preprocessing, or model versions.
+- Using **alternative models** instead of the listed optional ones is fine if you show understanding of tokenization concepts.
+
+## How to Run Tests
+
+```bash
+python -m unittest tests.test -v
+```
+
+## Setup Notes For Tokenization Script
+
+1. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+2. Optional but recommended for Hugging Face downloads (higher rate limits):
+
+```powershell
+$env:HF_TOKEN = "hf_your_token_here"
+```
+
+3. For gated models like `meta-llama/Meta-Llama-3.1-8B-Instruct`, accept access terms on Hugging Face first.
+
+## Reproducibility Notes
+
+- Token counts can vary slightly across `transformers`, tokenizer revisions, and model file updates.
+- This script counts Hugging Face tokens with `add_special_tokens=False` to keep counts closer to raw subword tokenization.
+- Minor differences (for example, within +/-5 tokens) are expected in practical grading.
+
+## Reflection
+
+- Token counts differ by model because each tokenizer uses a different vocabulary and merge strategy.
+- Arabic and Hindi often produce more tokens than English for the same sentence length due to script and segmentation behavior.
+- Higher token counts affect cost and context-window usage, which matters for multilingual prompts in production systems.
