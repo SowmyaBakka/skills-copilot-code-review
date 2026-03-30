@@ -170,11 +170,13 @@ document.addEventListener("DOMContentLoaded", () => {
   async function login(username, password) {
     try {
       const response = await fetch(
-        `/auth/login?username=${encodeURIComponent(
-          username
-        )}&password=${encodeURIComponent(password)}`,
+        `/auth/login`,
         {
           method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ username, password })
         }
       );
 
